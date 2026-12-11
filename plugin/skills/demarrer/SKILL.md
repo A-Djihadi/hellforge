@@ -27,8 +27,8 @@ rm -rf /tmp/kit.git
 gh repo clone <orga>/forge-vulcain ~/forge-vulcain
 ```
 Si l'accès au dépôt du kit est refusé : le prestataire doit d'abord inviter le compte GitHub de la personne. Arrête-toi et dis-le.
-Ensuite, dis-lui de taper ces deux commandes dans Claude Code (tu ne peux pas les lancer toi-même) :
-`/plugin marketplace add ~/forge-vulcain` puis `/plugin install hellforge@hellforge`.
+Ensuite, le kit doit venir de **sa** copie et non plus du dépôt du prestataire. Dis-lui de taper ces commandes dans Claude Code (tu ne peux pas les lancer toi-même), puis de relancer Claude Code :
+`/plugin marketplace remove hellforge`, `/plugin marketplace add ~/forge-vulcain`, `/plugin install hellforge@hellforge`.
 
 ## 3. Remplir `instance/config.env`
 Pose les questions une par une, écris les réponses dans `~/forge-vulcain/instance/config.env` :
