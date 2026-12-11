@@ -1,0 +1,30 @@
+# HTTPS automatique (Let's Encrypt) pour chaque adresse de la Forge.
+(protege) {
+	basic_auth {
+		{$PORTAIL_UTILISATEUR} {$PORTAIL_HASH}
+	}
+}
+
+{$DOMAINE_PORTAIL} {
+	import protege
+	root * /srv/portail
+	file_server
+}
+
+{$DOMAINE_DOC} {
+	import protege
+	root * /srv/doc
+	file_server
+}
+
+{$DOMAINE_COFFRE} {
+	reverse_proxy vaultwarden:80
+}
+
+{$DOMAINE_SUIVI} {
+	reverse_proxy grafana:3000
+}
+
+{$DOMAINE_ALERTES} {
+	reverse_proxy ntfy:80
+}

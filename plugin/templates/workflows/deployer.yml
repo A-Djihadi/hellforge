@@ -1,0 +1,21 @@
+# Mise en production depuis la Forge vers le serveur Site, à chaque fusion sur main.
+# Le runner utilise sa clé de déploiement (créée par /hellforge:runner-github) : aucun secret dans GitHub.
+# Variable d'organisation requise : SITE_HOTE (adresse du serveur Site).
+name: Déploiement
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: deploiement, cancel-in-progress: false }
+jobs:
+  deployer:
+    runs-on: [self-hosted, forge]
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Envoyer et redémarrer
+        run: |
+          rsync -az --delete --exclude .git -e "ssh -i ~/.ssh/deploiement_ed25519 -o StrictHostKeyChecking=accept-new" \
+            ./ deploiement@${{ vars.SITE_HOTE }}:/opt/site/app/
+          ssh -i ~/.ssh/deploiement_ed25519 deploiement@${{ vars.SITE_HOTE }} \
+            'cd /opt/site && docker compose up -d --build --remove-orphans'

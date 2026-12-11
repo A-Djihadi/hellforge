@@ -1,12 +1,21 @@
 # HellForge
 
-Forge souveraine prête à l'emploi pour un porteur de projet non-dev : coffre-fort, source de vérité (doc technique et fonctionnelle, code), surveillance, sauvegardes et agents IA accessibles depuis le téléphone.
+Forge souveraine prête à l'emploi pour un porteur de projet non-dev : coffre-fort, source de vérité (doc, code), surveillance, sauvegardes, machine de build, et pilotage depuis le téléphone avec Claude.
 
-Chaque client reçoit **son instance**, sur un VPS à son nom, nommée avec lui (ex. « Forge Vulcain » chez Level Up France).
+Chaque client reçoit **son instance**, sur ses VPS, nommée avec lui (ex. « Forge Vulcain » chez Level Up France). Le client copie ce dépôt dans son organisation GitHub : sa Forge lui appartient.
 
-- Besoin produit : [docs/prd.md](docs/prd.md)
-- Décisions d'architecture : [docs/adr/](docs/adr/)
-- Vocabulaire : [GLOSSARY.md](GLOSSARY.md)
+## Installer
+Dans Claude Code, depuis la copie du dépôt :
+```
+/plugin marketplace add ~/forge-vulcain
+/plugin install hellforge@hellforge
+```
+puis suivre les étapes : `/hellforge:demarrer`, `serveurs-durcir`, `forge-installer`, `sauvegardes`, `runner-github`, `pilotage-telephone`, `reprise-test`. À tout moment : `/hellforge:diagnostic`.
 
-Statut : cadrage (décembre 2026). Rien n'est implémenté.
-Licence : propriétaire, tous droits réservés (voir ADR 0006).
+## Contenu
+- `plugin/` : skills, scripts serveur, modèles (Forge, Site, workflows GitHub).
+- `instance/config.env` : configuration du client, sans secret.
+- `docs/` : [PRD](docs/prd.md), [ADR](docs/adr/), [glossaire](GLOSSARY.md).
+
+Statut : v0 (décembre 2026), première instance chez Level Up France. Scripts vérifiés (shellcheck, compose, plugin) mais pas encore exécutés sur un VPS réel.
+Licence : propriétaire, tous droits réservés (ADR 0006).

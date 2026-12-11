@@ -1,0 +1,12 @@
+{
+  "name": "hellforge",
+  "owner": { "name": "DJIII (ohdji)" },
+  "metadata": { "description": "Kit HellForge : installer et piloter une Forge souveraine sur deux VPS OVH." },
+  "plugins": [
+    {
+      "name": "hellforge",
+      "source": "./plugin",
+      "description": "Skills d'installation et d'exploitation d'une Forge (serveurs, coffre, sauvegardes, runner, pilotage par téléphone, reprise)."
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 Fait partie de : tâche Notion « HellForge, cadrer le toolkit » (https://app.notion.com/p/42bacdfa4df081f2b3f9d9e005e0aec0). Cadrage par questions (grill-me) avec DJIII, 03-04/12/2026, Q1 à Q38. Vocabulaire : [GLOSSARY.md](../GLOSSARY.md).
 
+> **Révision du 11/12/2026 (v0 Level Up)** : pilotage par Claude Remote Control au lieu de Mattermost (ADR 0007), Forge = machine de build via runner GitHub au lieu de Hermes (ADR 0008), alertes ntfy, portail et Grafana conservés. Les agents Hermes et le SSO sont reportés après la v0. Les mentions de Mattermost et Hermes ci-dessous valent pour la cible, pas pour la v0.
+
 ## Problem Statement
 
 Un porteur de projet non-dev (ex. Level Up France) fait développer son produit par un prestataire et des agents IA. Il ne maîtrise ni son code, ni sa doc, ni ses accès : si le prestataire disparaît, personne ne peut reprendre. Les outils existants sont soit pour développeurs, soit des SaaS américains qui sortent ses données d'Europe. Il n'a pas d'interface simple, depuis son téléphone, pour savoir où en est son produit, demander une évolution ou valider une mise en production.

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__NOM_FORGE__</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b7470">
+<style>
+:root{--v:#0b7470;--f:#0f2a1d;--g:#eef4f3}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--g);color:#1d1d1f}
+header{background:var(--f);color:#fff;padding:22px 20px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.75;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:18px}
+.etat{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;display:flex;gap:12px;align-items:center}
+.pastille{width:16px;height:16px;border-radius:50%;background:#aaa;flex:none}.ok{background:#1f9d55}.ko{background:#d93025}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+a.tuile{background:#fff;border-radius:12px;padding:16px;text-decoration:none;color:inherit;border:1px solid #d7dcdb;display:block}
+a.tuile b{display:block;color:var(--v);font-size:16px;margin-bottom:4px}a.tuile span{font-size:13px;color:#555}
+details{background:#fff;border-radius:12px;padding:12px 16px;margin-top:16px;font-size:14px}
+ul{padding-left:18px;margin:8px 0}li{margin:3px 0}
+</style></head><body>
+<header><h1>__NOM_FORGE__</h1><p>Votre coffre, votre code, votre site. Tout est à vous.</p></header>
+<main>
+<div class="etat"><div class="pastille" id="p"></div><div><b id="t">Lecture de l'état…</b><div id="d" style="font-size:13px;color:#555"></div></div></div>
+<div class="grille">
+ <a class="tuile" href="https://claude.ai/code"><b>Piloter avec Claude</b><span>Demander, vérifier, valider depuis le téléphone</span></a>
+ <a class="tuile" href="https://coffre.__DOMAINE__"><b>Coffre</b><span>Mots de passe et accès de la société</span></a>
+ <a class="tuile" href="https://doc.__DOMAINE__"><b>Documentation</b><span>Mode d'emploi, accès, reprise</span></a>
+ <a class="tuile" href="https://suivi.__DOMAINE__"><b>Suivi</b><span>Tableaux techniques (pour un initié)</span></a>
+ <a class="tuile" href="https://github.com"><b>Code</b><span>Dépôts GitHub de la société</span></a>
+ <a class="tuile" href="https://alertes.__DOMAINE__"><b>Alertes</b><span>Historique des alertes envoyées</span></a>
+</div>
+<details><summary>Détail des vérifications</summary><ul id="l"></ul></details>
+</main>
+<script>
+const noms={site:"Site en ligne",coffre:"Coffre",suivi:"Suivi",portail:"Portail",disque:"Espace disque",sauvegarde_site:"Sauvegarde du site",sauvegarde_forge:"Sauvegarde de la Forge",miroir:"Copie du code",runner:"Builds (runner)",pilotage:"Pilotage par téléphone"};
+fetch("etat.json",{cache:"no-store"}).then(r=>r.json()).then(e=>{
+ const v=Object.entries(e.verifs),ko=v.filter(([,s])=>s!=="ok");
+ p.className="pastille "+(ko.length?"ko":"ok");
+ t.textContent=ko.length?ko.length+" point(s) à regarder":"Tout fonctionne";
+ d.textContent="Vérifié le "+new Date(e.maj).toLocaleString("fr-FR");
+ l.innerHTML=v.map(([k,s])=>`<li>${s==="ok"?"✅":"⚠️"} ${noms[k]||k}</li>`).join("");
+}).catch(()=>{t.textContent="État indisponible";d.textContent="La surveillance n'a pas encore tourné."});
+</script></body></html>
