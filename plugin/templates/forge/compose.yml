@@ -2,6 +2,10 @@
 # Images en version majeure ; à épingler par empreinte (digest) après la première installation validée.
 name: forge
 
+networks:
+  default:
+    name: forge_reseau   # les environnements de recette s'y branchent
+
 services:
   caddy:
     image: caddy:2-alpine
@@ -12,6 +16,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./portail:/srv/portail:ro
       - ./doc/site:/srv/doc:ro
+      - ./recettes:/etc/caddy/recettes:ro
       - caddy_data:/data
       - caddy_config:/config
 

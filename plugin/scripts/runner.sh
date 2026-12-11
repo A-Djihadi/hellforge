@@ -20,6 +20,7 @@ if [[ ! -f $D/.runner ]]; then
        --name "$NOM" --labels "forge" --work _work --replace
   (cd "$D" && ./svc.sh install runner >/dev/null && ./svc.sh start >/dev/null)
 fi
+install -d /opt/forge/recettes && chown runner /opt/forge/recettes
 shred -u "$JETON_FICHIER" 2>/dev/null || rm -f "$JETON_FICHIER"
 # Clé de déploiement : le runner se connecte au serveur Site avec le compte « deploiement »
 [[ -f /home/runner/.ssh/deploiement_ed25519 ]] || sudo -u runner bash -c 'mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keygen -q -t ed25519 -N "" -C "runner@forge" -f ~/.ssh/deploiement_ed25519'

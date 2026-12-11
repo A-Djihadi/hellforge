@@ -15,5 +15,8 @@ Le plus souvent, le porteur du projet : **non technique**. Français simple, phr
 - Sur l'ordinateur de la société : les serveurs s'appellent `forge` et `site` (alias SSH). Les skills `/hellforge:*` guident l'installation, étape par étape.
 - Sur la Forge (session ouverte depuis le téléphone) : tu es déjà sur `forge` ; lance les scripts en local (`hellforge-diagnostic`), et `ssh site` pour l'autre serveur.
 
+## Plusieurs projets
+La Forge suit plusieurs projets (`instance/projets/*.env`). Cycle d'un changement : issue → PR → contrôles et sécurité sur la Forge → recette sur la Forge (étiquette `recette`) → fusion → mise en prod après l'accord du porteur. Brancher un projet : `/hellforge:projet-ajouter`. Ne contourne jamais un contrôle de sécurité ; corrige ou explique.
+
 ## Configuration
 `instance/config.env` (aucun secret). Documentation de la Forge : `/opt/forge/doc/docs/` sur le serveur, publiée sur `doc.<domaine>`. Mets-la à jour quand tu changes quelque chose.

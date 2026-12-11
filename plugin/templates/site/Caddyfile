@@ -3,3 +3,6 @@
 	file_server
 	header Strict-Transport-Security "max-age=31536000"
 }
+
+# Un fichier par projet déployé, écrit par le déploiement depuis la Forge
+import /etc/caddy/sites/*.caddy

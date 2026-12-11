@@ -10,10 +10,11 @@ Dans Claude Code, depuis la copie du dépôt :
 /plugin marketplace add ~/forge-vulcain
 /plugin install hellforge@hellforge
 ```
-puis suivre les étapes : `/hellforge:demarrer`, `serveurs-durcir`, `forge-installer`, `sauvegardes`, `runner-github`, `pilotage-telephone`, `reprise-test`. À tout moment : `/hellforge:diagnostic`.
+puis suivre les étapes : `/hellforge:demarrer`, `serveurs-durcir`, `forge-installer`, `sauvegardes`, `runner-github`, `pilotage-telephone`, `reprise-test`. Ensuite, pour chaque application : `/hellforge:projet-ajouter`, et `/hellforge:recette` pour essayer avant la prod. À tout moment : `/hellforge:diagnostic`.
 
 ## Contenu
-- `plugin/` : skills, scripts serveur, modèles (Forge, Site, workflows GitHub).
+- `plugin/` : skills, scripts serveur, modèles (Forge, Site, dépôt de projet avec workflows, Dependabot, CLAUDE.md).
+- `instance/projets/` : un fichier par projet suivi par la Forge.
 - `instance/config.env` : configuration du client, sans secret.
 - `docs/` : [PRD](docs/prd.md), [ADR](docs/adr/), [glossaire](GLOSSARY.md).
 

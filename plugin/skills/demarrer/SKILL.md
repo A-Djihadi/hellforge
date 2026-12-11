@@ -53,6 +53,7 @@ Espace client › Noms de domaine › le domaine › Zone DNS › « Ajouter une
 | Sous-domaine | Cible |
 |---|---|
 | forge, coffre, suivi, doc, alertes | IP de la Forge |
+| *.recette (entrée « joker ») | IP de la Forge |
 | preprod (ou la valeur de DOMAINE_SITE) | IP du Site |
 Ne touche pas aux entrées existantes du domaine principal. Vérifie ensuite avec `nslookup forge.<domaine>`.
 

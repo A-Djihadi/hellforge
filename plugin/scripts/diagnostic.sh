@@ -20,3 +20,5 @@ systemctl list-units --plain --no-legend 'actions.runner.*' 2>/dev/null | awk '{
 [[ -f /srv/miroirs/.derniere-copie ]] && echo "- Dernière copie du code : $(cat /srv/miroirs/.derniere-copie)"
 [[ -f /opt/forge/portail/etat.json ]] && echo "- État surveillance : $(cat /opt/forge/portail/etat.json | tr -d '\n')"
 echo "- Erreurs système récentes (24 h) : $(sudo journalctl -p err --since -24h --no-pager -q | wc -l)"
+echo "- Audit sécurité : $(sed -n 2,3p /var/lib/hellforge/audit.txt 2>/dev/null | tr "\n" " ")"
+n=$(sudo docker ps --filter label=hellforge.recette --format "{{.Label \"com.docker.compose.project\"}}" 2>/dev/null | sort -u | wc -l); echo "- Environnements de recette actifs : $n"

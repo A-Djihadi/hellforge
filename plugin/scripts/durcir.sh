@@ -19,7 +19,7 @@ timedatectl set-timezone "$FUSEAU"
 etape "Mises à jour et paquets de base"
 apt-get update -q
 apt-get -yq -o Dpkg::Options::=--force-confold upgrade
-apt-get -yq install ufw fail2ban unattended-upgrades curl git jq restic tmux rsync ca-certificates gnupg
+apt-get -yq install ufw fail2ban unattended-upgrades curl git jq restic tmux rsync ca-certificates gnupg lynis
 
 etape "Comptes nominatifs (connexion par clé uniquement)"
 creer_compte() {
@@ -91,6 +91,17 @@ if ! command -v docker >/dev/null; then
   apt-get update -q
   apt-get -yq install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
+install -d /etc/docker
+[[ -f /etc/docker/daemon.json ]] || { cat > /etc/docker/daemon.json <<CONF
+{
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "10m", "max-file": "3" },
+  "live-restore": true,
+  "no-new-privileges": true,
+  "userland-proxy": false
+}
+CONF
+systemctl restart docker; }
 usermod -aG docker "$ADMIN"
 docker --version | sed 's/^/   /'
 

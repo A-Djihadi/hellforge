@@ -28,3 +28,6 @@
 {$DOMAINE_ALERTES} {
 	reverse_proxy ntfy:80
 }
+
+# Environnements de recette (un fichier par environnement, écrit par le runner, supprimé à la fermeture de la PR)
+import /etc/caddy/recettes/*.caddy

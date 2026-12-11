@@ -10,7 +10,9 @@ MODELE=/tmp/forge-modele; CIBLE=/opt/forge; SECRETS=$CIBLE/.secrets
 source "$MODELE/.env.instance"
 
 echo "==> Fichiers de la Forge"
-install -d -m 755 "$CIBLE" "$CIBLE/data" "$CIBLE/doc"
+install -d -m 755 "$CIBLE" "$CIBLE/data" "$CIBLE/doc" "$CIBLE/recettes"
+id runner &>/dev/null && chown runner "$CIBLE/recettes"
+touch "$CIBLE/recettes/.vide.caddy"
 install -d -m 700 "$SECRETS"
 # Les modèles sont recopiés à chaque passage ; les données (data/) et le contenu de doc/ ne sont jamais écrasés.
 cp -r "$MODELE"/{compose.yml,Caddyfile,portail,grafana,prometheus.yml.modele,blackbox.yml} "$CIBLE"/
@@ -50,6 +52,15 @@ cd "$CIBLE"
 docker compose pull -q
 docker compose up -d --remove-orphans
 docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+
+echo "==> Ménage des recettes (plus de 72 h) et audit de sécurité hebdomadaire"
+install -m 700 "$MODELE/scripts/menage-recettes.sh" /usr/local/sbin/hellforge-menage-recettes
+install -m 700 "$MODELE/scripts/audit-hebdo.sh" /usr/local/sbin/hellforge-audit
+printf '[Unit]\nDescription=Ménage des recettes HellForge\n[Service]\nType=oneshot\nExecStart=/usr/local/sbin/hellforge-menage-recettes\n' > /etc/systemd/system/hellforge-menage-recettes.service
+printf '[Unit]\nDescription=Ménage des recettes, toutes les heures\n[Timer]\nOnCalendar=hourly\nPersistent=true\n[Install]\nWantedBy=timers.target\n' > /etc/systemd/system/hellforge-menage-recettes.timer
+printf '[Unit]\nDescription=Audit de sécurité HellForge\n[Service]\nType=oneshot\nExecStart=/usr/local/sbin/hellforge-audit\n' > /etc/systemd/system/hellforge-audit.service
+printf '[Unit]\nDescription=Audit de sécurité hebdomadaire\n[Timer]\nOnCalendar=Sun 04:30\nPersistent=true\n[Install]\nWantedBy=timers.target\n' > /etc/systemd/system/hellforge-audit.timer
+systemctl daemon-reload && systemctl enable --now hellforge-menage-recettes.timer hellforge-audit.timer >/dev/null
 
 echo "==> Surveillance (toutes les 5 minutes)"
 install -m 700 "$MODELE/scripts/surveiller.sh" /usr/local/sbin/hellforge-surveiller

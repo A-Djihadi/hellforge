@@ -6,7 +6,8 @@ set -euo pipefail
 MODELE=/tmp/site-modele; CIBLE=/opt/site
 # shellcheck disable=SC1091
 source "$MODELE/.env.instance"
-install -d -m 755 "$CIBLE" "$CIBLE/www"
+install -d -m 755 "$CIBLE" "$CIBLE/www" "$CIBLE/sites" /opt/projets
+touch "$CIBLE/sites/.vide.caddy"
 cp "$MODELE"/{compose.yml,Caddyfile} "$CIBLE"/
 [[ -f $CIBLE/www/index.html ]] || cp "$MODELE/attente.html" "$CIBLE/www/index.html"
 printf 'DOMAINE_SITE=%s\n' "$DOMAINE_SITE" > "$CIBLE/.env"
@@ -15,7 +16,7 @@ printf 'DOMAINE_SITE=%s\n' "$DOMAINE_SITE" > "$CIBLE/.env"
 id deploiement &>/dev/null || adduser --disabled-password --gecos "" deploiement >/dev/null
 usermod -aG docker deploiement
 install -d -m 700 -o deploiement -g deploiement /home/deploiement/.ssh
-chown -R deploiement:deploiement "$CIBLE"
+chown -R deploiement:deploiement "$CIBLE/sites" /opt/projets
 
 cd "$CIBLE"
 docker compose pull -q

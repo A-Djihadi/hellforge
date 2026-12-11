@@ -1,6 +1,10 @@
 # Serveur Site. Le service « site » sera remplacé par l'application leqgimmo.fr lors du lot 2.
 name: site
 
+networks:
+  default:
+    name: site_reseau   # les projets déployés s'y branchent
+
 services:
   caddy:
     image: caddy:2-alpine
@@ -10,6 +14,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./www:/srv/www:ro
+      - ./sites:/etc/caddy/sites:ro
       - caddy_data:/data
       - caddy_config:/config
 

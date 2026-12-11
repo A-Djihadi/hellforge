@@ -1,0 +1,37 @@
+# Contrôles de sécurité, exécutés sur la Forge à chaque PR et chaque lundi.
+# Secrets oubliés dans le code (gitleaks), failles des dépendances et erreurs de configuration (Trivy),
+# failles dans le code (Semgrep), image Docker si le projet en a une. Tout tourne en local sur la Forge.
+name: Sécurité
+on:
+  pull_request:
+  push: { branches: [main] }
+  schedule: [{ cron: "0 5 * * 1" }]
+permissions: { contents: read }
+jobs:
+  securite:
+    runs-on: [self-hosted, forge]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0 }
+      - name: Secrets dans le code (gitleaks)
+        run: docker run --rm -v "$PWD:/src" zricethezav/gitleaks:latest git /src --redact --no-banner
+      - name: Dépendances et configuration (Trivy)
+        run: |
+          docker run --rm -v "$PWD:/src" -v trivy-cache:/root/.cache aquasec/trivy:latest \
+            fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
+      - name: Code (Semgrep)
+        run: docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:latest semgrep scan --config p/default --metrics=off --error --quiet
+      - name: Image Docker (Trivy)
+        if: hashFiles('Dockerfile') != ''
+        run: |
+          docker build -q -t "verif-${{ github.event.repository.name }}:${{ github.sha }}" .
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache aquasec/trivy:latest \
+            image --severity CRITICAL --ignore-unfixed --exit-code 1 "verif-${{ github.event.repository.name }}:${{ github.sha }}"
+          docker image rm "verif-${{ github.event.repository.name }}:${{ github.sha }}" >/dev/null
+      - name: Inventaire des composants (SBOM)
+        if: github.event_name == 'push'
+        run: docker run --rm -v "$PWD:/src" -v trivy-cache:/root/.cache aquasec/trivy:latest fs --format cyclonedx --output /src/sbom.cdx.json /src
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with: { name: sbom, path: sbom.cdx.json, retention-days: 90 }

@@ -1,0 +1,32 @@
+# Mise en production depuis la Forge, à chaque fusion sur main, APRÈS validation dans GitHub
+# (environnement « production » avec approbation obligatoire du porteur, depuis l'appli GitHub du téléphone).
+# Le runner utilise sa propre clé de déploiement : aucun secret dans GitHub.
+# Variables du dépôt : PROD_HOTE (serveur de prod), PROD_DOMAINE (adresse publique), APP_PORT (3000 par défaut).
+name: Déploiement
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: "deploiement-${{ github.event.repository.name }}", cancel-in-progress: false }
+jobs:
+  deployer:
+    runs-on: [self-hosted, forge]
+    environment: production
+    timeout-minutes: 15
+    env:
+      NOM: ${{ github.event.repository.name }}
+      CIBLE: deploiement@${{ vars.PROD_HOTE }}
+      SSH: ssh -i /home/runner/.ssh/deploiement_ed25519 -o StrictHostKeyChecking=accept-new
+    steps:
+      - uses: actions/checkout@v6
+      - name: Envoyer le code
+        run: |
+          $SSH "$CIBLE" "mkdir -p /opt/projets/$NOM"
+          rsync -az --delete --exclude .git -e "$SSH" ./ "$CIBLE:/opt/projets/$NOM/"
+      - name: Démarrer et publier
+        run: |
+          $SSH "$CIBLE" "cd /opt/projets/$NOM && printf 'networks:\n  default: { name: site_reseau, external: true }\n' > compose.prod.yml \
+            && docker compose -p $NOM -f compose.yml -f compose.prod.yml up -d --build --remove-orphans \
+            && printf '%s {\n\treverse_proxy %s-app-1:%s\n}\n' '${{ vars.PROD_DOMAINE }}' $NOM '${{ vars.APP_PORT || 3000 }}' > /opt/site/sites/$NOM.caddy \
+            && docker exec site-caddy-1 caddy reload --config /etc/caddy/Caddyfile"
+      - name: Vérifier
+        run: curl -fsS -o /dev/null --retry 5 --retry-delay 6 "https://${{ vars.PROD_DOMAINE }}"
