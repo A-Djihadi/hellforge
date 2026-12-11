@@ -14,6 +14,7 @@ puis suivre les étapes : `/hellforge:demarrer`, `serveurs-durcir`, `forge-insta
 
 ## Contenu
 - `plugin/` : skills, scripts serveur, modèles (Forge, Site, dépôt de projet avec workflows, Dependabot, CLAUDE.md).
+- `docs/skills.md` : catalogue technique des skills (produit et infrastructure), conventions, ajout d'une skill.
 - `instance/projets/` : un fichier par projet suivi par la Forge.
 - `instance/config.env` : configuration du client, sans secret.
 - `docs/` : [PRD](docs/prd.md), [ADR](docs/adr/), [glossaire](GLOSSARY.md).
