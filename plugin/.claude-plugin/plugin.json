@@ -1,0 +1,7 @@
+{
+  "name": "hellforge",
+  "version": "0.1.0",
+  "description": "Installer et piloter une Forge HellForge : serveurs durcis, coffre, surveillance, sauvegardes croisées, runner GitHub et pilotage par téléphone.",
+  "author": { "name": "DJIII (ohdji)" },
+  "license": "LicenseRef-Proprietary"
+}

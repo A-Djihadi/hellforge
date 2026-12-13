@@ -1,0 +1,51 @@
+# Environnement de recette sur la Forge : ajoutez l'étiquette « recette » à une PR,
+# l'application est déployée sur https://<dépôt>-pr<n>.recette.<domaine> (protégé par le mot de passe du portail).
+# Arrêt automatique à la fermeture de la PR, ou après 72 h.
+# Convention : le projet a un compose.yml avec un service « app » qui écoute sur le port APP_PORT (variable du dépôt, 3000 par défaut).
+name: Recette
+on:
+  pull_request:
+    types: [labeled, synchronize, closed]
+concurrency: { group: "recette-${{ github.event.pull_request.number }}", cancel-in-progress: true }
+env:
+  PROJET: "recette-${{ github.event.repository.name }}-pr${{ github.event.pull_request.number }}"
+  HOTE: "${{ github.event.repository.name }}-pr${{ github.event.pull_request.number }}.recette.${{ vars.DOMAINE }}"
+  PORT: "${{ vars.APP_PORT || '3000' }}"
+jobs:
+  deployer:
+    if: github.event.action != 'closed' && contains(github.event.pull_request.labels.*.name, 'recette')
+    runs-on: [self-hosted, forge]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Démarrer l'environnement
+        run: |
+          cat > compose.recette.yml <<YML
+          services:
+            app:
+              labels: [hellforge.recette=1]
+              mem_limit: 1g
+              cpus: 1.0
+              restart: "no"
+          networks:
+            default: { name: forge_reseau, external: true }
+          YML
+          docker compose -p "$PROJET" -f compose.yml -f compose.recette.yml up -d --build --remove-orphans
+          printf '%s {\n\timport protege\n\treverse_proxy %s-app-1:%s\n}\n' "$HOTE" "$PROJET" "$PORT" > "/opt/forge/recettes/$PROJET.caddy"
+          docker exec forge-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+      - name: Lien de recette
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `Recette prête : https://${process.env.HOTE} (identifiant et mot de passe du portail).` })
+  arreter:
+    if: github.event.action == 'closed'
+    runs-on: [self-hosted, forge]
+    steps:
+      - name: Arrêter l'environnement
+        run: |
+          docker compose -p "$PROJET" down -v --remove-orphans || true
+          rm -f "/opt/forge/recettes/$PROJET.caddy"
+          docker exec forge-caddy-1 caddy reload --config /etc/caddy/Caddyfile

@@ -1,0 +1,85 @@
+# Forge HellForge : portail, coffre, documentation, suivi, alertes.
+# Images en version majeure ; à épingler par empreinte (digest) après la première installation validée.
+name: forge
+
+networks:
+  default:
+    name: forge_reseau   # les environnements de recette s'y branchent
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./portail:/srv/portail:ro
+      - ./doc/site:/srv/doc:ro
+      - ./recettes:/etc/caddy/recettes:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  vaultwarden:   # coffre des mots de passe et secrets
+    image: vaultwarden/server:latest
+    restart: unless-stopped
+    environment:
+      DOMAIN: https://${DOMAINE_COFFRE}
+      SIGNUPS_ALLOWED: ${COFFRE_INSCRIPTIONS:-false}
+      INVITATIONS_ALLOWED: "false"
+      SHOW_PASSWORD_HINT: "false"
+    volumes:
+      - ./data/vaultwarden:/data
+
+  grafana:       # tableaux de suivi (pour un initié)
+    image: grafana/grafana-oss:latest
+    restart: unless-stopped
+    environment:
+      GF_SERVER_ROOT_URL: https://${DOMAINE_SUIVI}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/tableaux:/var/lib/grafana/tableaux:ro
+      - grafana_data:/var/lib/grafana
+
+  prometheus:    # collecte des mesures (non exposé sur Internet)
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=30d"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  blackbox:      # vérifie de l'extérieur que le site répond
+    image: prom/blackbox-exporter:latest
+    restart: unless-stopped
+    volumes:
+      - ./blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+
+  node-exporter: # mesures de la machine (processeur, mémoire, disque)
+    image: prom/node-exporter:latest
+    restart: unless-stopped
+    command: ["--path.rootfs=/host"]
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+
+  ntfy:          # alertes poussées sur le téléphone (appli ntfy)
+    image: binwiederhier/ntfy:latest
+    restart: unless-stopped
+    command: serve
+    environment:
+      NTFY_BASE_URL: https://${DOMAINE_ALERTES}
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_ENABLE_SIGNUP: "false"
+      NTFY_ENABLE_LOGIN: "false"
+    volumes:
+      - ./data/ntfy:/var/cache/ntfy
+
+volumes:
+  caddy_data:
+  caddy_config:
+  grafana_data:
+  prometheus_data:

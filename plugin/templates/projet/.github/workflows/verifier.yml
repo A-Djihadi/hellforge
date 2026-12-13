@@ -1,0 +1,14 @@
+# Contrôle de chaque PR sur la Forge : la PR ne peut être fusionnée que si ce contrôle est vert
+# (règle de protection de la branche main). Remplacez l'étape « Tests » par ceux du projet.
+name: Vérification
+on:
+  pull_request:
+jobs:
+  verifier:
+    runs-on: [self-hosted, forge]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Tests
+        run: |
+          if [ -f package.json ]; then npm ci && npm test --if-present; else echo "Pas encore de tests"; fi

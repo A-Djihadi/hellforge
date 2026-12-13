@@ -9,6 +9,7 @@
 - **Skill** : une compétence au format SKILL.md, utilisable par Hermes et Claude Code.
 - **Catalogue** : le registre Git des agents et skills installables sur une Forge.
 - **Portail** : la page d'accueil web (PWA) de la Forge : statut, doc, coffre, canal des agents.
-- **Canal** : la messagerie par laquelle le porteur parle aux agents et reçoit les alertes.
+- **Canal** : comment le porteur parle à la Forge : l'appli Claude (Remote Control) en v0 ; alertes par ntfy.
+- **Runner** : la machine de build GitHub Actions installée sur la Forge.
 - **Shadow** : période où un nouvel agent tourne sans effet réel, ses sorties sont seulement relues.
 - **Reprise** : reconstruire le service du client à partir de la Forge seule.

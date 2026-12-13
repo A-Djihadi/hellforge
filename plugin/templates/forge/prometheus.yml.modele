@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 30s
+
+scrape_configs:
+  - job_name: forge
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels: { serveur: forge }
+
+  - job_name: site
+    static_configs:
+      - targets: ["__IP_SITE__:9100"]
+        labels: { serveur: site }
+
+  - job_name: site-en-ligne
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs:
+      - targets: ["https://__DOMAINE_SITE__"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

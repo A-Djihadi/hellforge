@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: HellForge
+    folder: HellForge
+    type: file
+    options:
+      path: /var/lib/grafana/tableaux

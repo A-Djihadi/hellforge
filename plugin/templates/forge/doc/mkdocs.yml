@@ -1,0 +1,10 @@
+site_name: Documentation de la Forge
+theme:
+  name: material
+  language: fr
+  palette: { primary: teal }
+nav:
+  - Accueil: index.md
+  - Accès: acces.md
+  - Exploitation: exploitation.md
+  - Reprise: reprise.md
